@@ -71,6 +71,7 @@ footer{text-align:center;color:#c7d9ff}footer div{margin:3px 0}footer b{color:#f
  .tools input[type=text],.tools select{flex:1 1 100%}table{min-width:520px;font-size:13px}
  .card{padding:12px}.bar .n{width:110px}footer{margin:8px 10px 0}#dm{padding:0}#dmb{max-height:100vh;height:100%;border-radius:0}}
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
+.adm-only{display:none}body.adm th.adm-only,body.adm td.adm-only{display:table-cell}
 </style>
 </head>
 <body>
@@ -84,6 +85,7 @@ footer{text-align:center;color:#c7d9ff}footer div{margin:3px 0}footer b{color:#f
 <div class="wrap">
 
 <section id="p-ov">
+ <div class="tools" style="color:#fff"><b>Số liệu đảng phí:</b><select id="fv2" class="ds"></select></div>
  <div class="grid" id="ov-k"></div>
  <div class="grid" id="ov-ch"></div>
  <div class="two"><div class="card g"><h3>Đảng phí: 5 đơn vị tỷ lệ cao nhất</h3><div id="ov-top"></div></div>
@@ -96,14 +98,17 @@ footer{text-align:center;color:#c7d9ff}footer div{margin:3px 0}footer b{color:#f
  <div class="card up" id="u-fee"></div>
  <div id="fee-out" class="hide">
   <div class="grid" id="fee-k"></div>
+  <div class="two"><div class="card"><h3>Tổng hợp theo tháng và lũy kế</h3><div class="sc"><table style="min-width:480px"><thead><tr><th>Kỳ</th><th>Ghi chú</th><th>Đơn vị</th><th>Phải thu (đồng)</th><th>Đã thu (đồng)</th><th>Tỷ lệ</th><th class="adm-only"></th></tr></thead><tbody id="fmt"></tbody></table></div></div>
+  <div class="card cc"><h3>Tỷ lệ thu, nộp theo tháng</h3><div id="fm-ch" style="width:100%"></div></div></div>
   <div class="two"><div class="card g"><h3>Top 10 tốt nhất</h3><div id="fee-top"></div></div><div class="card r"><h3>Top 10 thấp nhất</h3><div id="fee-low"></div></div></div>
   <div class="card">
    <div class="tools"><input type="text" id="fq" placeholder="Tìm tên đơn vị…">
     <select id="fg"><option value="">Tất cả đơn vị</option><option value="xã">Đảng bộ xã</option><option value="phường">Đảng bộ phường</option><option value="khác">Đơn vị khác</option></select>
     <button class="btn on" id="fd">Tốt đến kém</button><button class="btn" id="fa">Kém đến tốt</button>
-    <label><input type="checkbox" id="fz" checked> Ẩn đơn vị 0 đảng viên</label><select id="ds-fee" class="ds"></select><span class="st" id="fstamp"></span></div>
+    <label><input type="checkbox" id="fz" checked> Ẩn đơn vị 0 đảng viên</label><select id="fv" class="ds"></select><select id="ds-fee" class="ds"></select><span class="st" id="fstamp"></span></div>
    <div class="sc"><table><thead><tr><th>Hạng</th><th>Tên đơn vị</th><th>Đảng viên</th><th>Đã duyệt, đã nộp</th><th>Chưa có hồ sơ</th><th>Phải thu (đồng)</th><th>Đã thu (đồng)</th><th style="min-width:160px">Tỷ lệ hoàn thành</th></tr></thead><tbody id="ft"></tbody><tfoot id="ff"></tfoot></table></div>
   </div>
+  <div class="card"><h3>Tỷ lệ từng đơn vị qua các tháng</h3><div class="st">Bấm vào một dòng để xem chi tiết đơn vị. Bộ lọc và cách xếp ở bảng trên cũng áp dụng cho bảng này.</div><div class="sc"><table><thead id="fmxh"></thead><tbody id="fmxb"></tbody></table></div></div>
  </div>
 </section>
 
@@ -140,7 +145,7 @@ footer{text-align:center;color:#c7d9ff}footer div{margin:3px 0}footer b{color:#f
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
-var S={fee:null,bank:null,al:{}},D=null,C=null;
+var S={fee:null,fm:null,bank:null,al:{}},D=null,C=null;
 var TABS=[['ov','Tổng quan'],['fee','Thu, nộp đảng phí'],['bank','Tài khoản ngân hàng'],['al','Xác nhận phân bổ'],['rm','Cần nhắc nhở']];
 var TIERS=[['cs','Đảng bộ cơ sở'],['ttcs','Đảng bộ trực thuộc cơ sở'],['bp','Đảng bộ bộ phận'],['cb','Chi bộ']];
 function nrm(s){return String(s).replace(/\s+/g,' ').trim().toLowerCase()}
@@ -158,7 +163,7 @@ function save(k){if(!AK)return;fetch('/api/data',{method:'POST',headers:{'conten
 function hdrs(){var h={};if(AK)h['x-admin-key']=AK;else if(VK)h['x-view-key']=VK;return h}
 function load(){fetch('/api/data',{headers:hdrs()}).then(function(r){
  if(r.status===401){var p=prompt('Nhập mật khẩu để xem');if(p){VK=p;sessionStorage.setItem('vk',p);load()}return}
- return r.json().then(function(d){['fee','bank','al','tree'].forEach(function(k){if(d[k])S[k]=d[k]});renderFee();renderBank();renderAl();renderOv()})}).catch(function(){msg('Không tải được dữ liệu từ máy chủ')})}
+ return r.json().then(function(d){['bank','al','tree','fm'].forEach(function(k){if(d[k])S[k]=d[k]});deriveFee();fillFv();renderFee();renderBank();renderAl();renderOv()})}).catch(function(){msg('Không tải được dữ liệu từ máy chủ')})}
 $('admbtn').onclick=function(){var p=prompt('Mật khẩu quản trị');if(!p)return;
  fetch('/api/data',{method:'POST',headers:{'content-type':'application/json','x-admin-key':p},body:JSON.stringify({action:'verify'})}).then(function(r){
   if(r.ok){AK=p;sessionStorage.setItem('ak',p);document.body.classList.add('adm');msg('Đã vào chế độ quản trị: chọn file ở từng mục');load()}else msg('Sai mật khẩu')})};
@@ -189,11 +194,12 @@ function objs(a,key){var h=-1;for(var i=0;i<Math.min(a.length,10);i++){if(a[i].m
 
 /* ---- Đảng phí ---- */
 mk('u-fee',[['f-fee','File danh sách theo dõi thu, nộp đảng phí',function(a){
+ var mo=$('fm-m').value;if(!mo)throw new Error('hãy chọn tháng của file trước');
  var h=-1;for(var i=0;i<Math.min(a.length,10);i++){if(String(a[i][1]).indexOf('Tên đơn vị')>=0){h=i;break}}
  if(h<0)throw new Error('không thấy cột "Tên đơn vị" - sai file?');
  var rows=[];a.slice(h+2).forEach(function(r){var n=String(r[1]).trim();if(!n)return;
   var kb=num(r[11]),np=num(r[12]);rows.push({n:n,dv:num(r[2]),cd:num(r[7]),dn:num(r[9]),ch:num(r[10]),kb:kb,np:np,p:kb?np/kb:0})});
- S.fee={t:now(),rows:rows};save('fee');renderFee();renderOv();return rows.length+' đơn vị'}]]);
+ S.fm=S.fm||{};S.fm[mo]={t:now(),note:$('fm-n').value.trim(),rows:rows};save('fm');deriveFee();fillFv();renderFee();renderOv();$('f-fee').value='';return mlabel(mo)+': '+rows.length+' đơn vị'}]]);
 var fdir=-1;
 function grp(n){return n.indexOf('Đảng bộ xã')===0?'xã':n.indexOf('Đảng bộ phường')===0?'phường':'khác'}
 function renderFee(){
@@ -394,6 +400,44 @@ function post(){
  renderRemind();charts()}
 ['renderFee','renderBank','renderAl'].forEach(function(n){var f=window[n];window[n]=function(){f.apply(this,arguments);post()}});
 var _ro=renderOv;renderOv=function(){_ro();charts();renderRemind()};
+/* ===== đảng phí theo tháng và lũy kế ===== */
+var FV='all';
+function months(){return S.fm?Object.keys(S.fm).sort():[]}
+function mlabel(k){var a=k.split('-');return 'Tháng '+a[1]+'/'+a[0]}
+function deriveFee(){var M=months();
+ if(!M.length){S.fee=null;$('fee-out').classList.add('hide');return}
+ if(FV!=='all'&&!S.fm[FV])FV='all';
+ if(FV==='all'){var m={};M.forEach(function(k){S.fm[k].rows.forEach(function(r){var x=m[r.n]||(m[r.n]={n:r.n,kb:0,np:0});x.kb+=r.kb;x.np+=r.np;x.dv=r.dv;x.dn=r.dn;x.ch=r.ch;x.cd=r.cd})});
+  S.fee={t:S.fm[M[M.length-1]].t,label:'Lũy kế '+(M.length>1?mlabel(M[0])+' đến '+mlabel(M[M.length-1]):mlabel(M[0])),rows:Object.keys(m).map(function(n){var x=m[n];x.p=x.kb?x.np/x.kb:0;return x})}}
+ else S.fee={t:S.fm[FV].t,label:mlabel(FV)+(S.fm[FV].note?' ('+S.fm[FV].note+')':''),rows:S.fm[FV].rows}}
+function fillFv(){var M=months(),o=M.length?'<option value="all">Lũy kế ('+(M.length>1?mlabel(M[0])+' đến '+mlabel(M[M.length-1]):mlabel(M[0]))+')</option>'+M.map(function(k){return '<option value="'+k+'">'+mlabel(k)+(S.fm[k].note?' - '+esc(S.fm[k].note):'')+'</option>'}).join(''):'<option value="all">Chưa có dữ liệu</option>';
+ ['fv','fv2'].forEach(function(i){var e=$(i);e.innerHTML=o;e.value=FV;e.onchange=function(){FV=e.value;deriveFee();fillFv();renderFee();renderOv()}})}
+function mcols(v,lb){var m=Math.max.apply(null,v.concat([.01]));return '<div class="cl">'+v.map(function(x,i){return '<div><span>'+P(x)+'</span><i style="height:'+(100*x/m*.8)+'%;background:'+col(x)+'"></i><span>'+lb[i]+'</span></div>'}).join('')+'</div>'}
+function mrate(k){var kb=0,np=0;S.fm[k].rows.forEach(function(r){kb+=r.kb;np+=r.np});return kb?np/kb:0}
+function renderMonths(){var M=months();if(!M.length)return;
+ var h='',TK=0,TN=0;
+ M.forEach(function(k){var d=S.fm[k],kb=0,np=0;d.rows.forEach(function(r){kb+=r.kb;np+=r.np});TK+=kb;TN+=np;
+  h+='<tr style="cursor:default"><td>'+mlabel(k)+'</td><td class="nm">'+esc(d.note||'')+'</td><td>'+d.rows.filter(function(r){return r.dv>0}).length+'</td><td>'+f0(kb)+'</td><td>'+f0(np)+'</td><td>'+P(kb?np/kb:0)+'</td><td class="adm-only"><button class="btn" data-del="'+k+'">Xóa</button></td></tr>'});
+ h+='<tr style="cursor:default;font-weight:bold"><td>Lũy kế</td><td class="nm">'+mlabel(M[0])+(M.length>1?' đến '+mlabel(M[M.length-1]):'')+'</td><td></td><td>'+f0(TK)+'</td><td>'+f0(TN)+'</td><td>'+P(TK?TN/TK:0)+'</td><td class="adm-only"></td></tr>';
+ $('fmt').innerHTML=h;
+ $('fm-ch').innerHTML=mcols(M.map(mrate).concat([TK?TN/TK:0]),M.map(function(k){return 'T'+k.split('-')[1]}).concat(['Lũy kế']));
+ var U={},q=$('fq').value.toLowerCase(),gg=$('fg').value;
+ M.forEach(function(k){S.fm[k].rows.forEach(function(r){var u=U[r.n]||(U[r.n]={n:r.n,m:{},dv:0,kb:0,np:0});u.m[k]=r.kb?r.np/r.kb:null;u.kb+=r.kb;u.np+=r.np;if(r.dv>0)u.dv=r.dv})});
+ var L=Object.keys(U).map(function(n){var u=U[n];u.p=u.kb?u.np/u.kb:0;return u}).filter(function(u){return u.dv>0&&u.n.toLowerCase().indexOf(q)>=0&&(!gg||grp(u.n)===gg)});
+ L.sort(function(a,b){return fdir*(b.p-a.p)||a.n.localeCompare(b.n,'vi')});
+ $('fmxh').innerHTML='<tr><th>Hạng</th><th>Đơn vị</th>'+M.map(function(k){return '<th>T'+k.split('-')[1]+'</th>'}).join('')+'<th>Lũy kế</th></tr>';
+ function cell(v){return '<td'+(v===null||v===undefined?' class="z">-':' style="color:'+col(v)+';font-weight:bold">'+P(v))+'</td>'}
+ $('fmxb').innerHTML=L.map(function(u,i){return '<tr><td>'+(i+1)+'</td><td class="nm">'+esc(u.n)+'</td>'+M.map(function(k){return cell(u.m[k])}).join('')+cell(u.p)+'</tr>'}).join('');
+ $('fstamp').textContent='Đang xem: '+S.fee.label+' | Cập nhật: '+S.fee.t}
+$('fmt').onclick=function(e){var k=e.target.getAttribute('data-del');if(k&&confirm('Xóa số liệu '+mlabel(k)+'?')){delete S.fm[k];save('fm');deriveFee();fillFv();renderFee();renderOv()}};
+$('fmxb').onclick=function(e){var tr=e.target.closest('tr'),c=tr&&tr.querySelector('td.nm');if(c)detail('fee',c.textContent)};
+$('u-fee').insertAdjacentHTML('afterbegin','<div><label for="fm-m">Số liệu của tháng</label><input type="month" id="fm-m"></div><div><label for="fm-n">Ghi chú (không bắt buộc)</label><input type="text" id="fm-n" placeholder="Ví dụ: số liệu đến 11/11"></div>');
+$('fm-m').value=new Date().toISOString().slice(0,7);
+['fq','fg','fz'].forEach(function(i){$(i).oninput=renderFee;$(i).onchange=renderFee});
+var _po=post;post=function(){_po();renderMonths()};
+var _ch2=charts;charts=function(){_ch2();var M=months();if(M.length)$('ov-ch').innerHTML+='<div class="card cc"><h3>Tỷ lệ đảng phí theo tháng</h3>'+mcols(M.map(mrate),M.map(function(k){return 'T'+k.split('-')[1]}))+'</div>'};
+var _df=dFee;dFee=function(n){var h=_df(n);if(!h||!S.fm)return h;var k=nrm(n),M=months(),rows=M.map(function(m){var r=S.fm[m].rows.filter(function(x){return nrm(x.n)===k})[0];return r?'<tr style="cursor:default"><td>'+mlabel(m)+'</td><td>'+f0(r.kb)+'</td><td>'+f0(r.np)+'</td><td>'+P(r.kb?r.np/r.kb:0)+'</td></tr>':''}).join('');
+ return h+'<div class="sc"><table style="min-width:360px"><thead><tr><th>Tháng</th><th>Phải thu</th><th>Đã thu</th><th>Tỷ lệ</th></tr></thead><tbody>'+rows+'</tbody></table></div>'};
 tab('ov');renderOv();load();
 </script>
 </body>
