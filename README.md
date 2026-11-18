@@ -38,3 +38,9 @@ Làm theo thứ tự: (1) chọn 2 file tài khoản ngân hàng, (2) chọn cá
 - Mục **Cần nhắc nhở** tự lọc đơn vị thấp (đảng phí, thiếu tài khoản, phân bổ), chỉnh được ngưỡng và sao chép danh sách.
 - Ở mỗi mục có ô chọn xã, phường để xem chi tiết, hoặc bấm vào một dòng trong bảng.
 - Sau khi cập nhật code, quản trị viên chọn lại 2 file tài khoản ngân hàng một lần để có danh sách chi tiết đơn vị chưa có tài khoản.
+
+## Đảng phí theo tháng và lũy kế
+- Mục Thu, nộp đảng phí: chọn **tháng của file** (có thể ghi chú), rồi chọn file. Mỗi tháng là một dữ liệu riêng, chọn lại cùng tháng sẽ thay dữ liệu của tháng đó.
+- Lũy kế là tổng phải thu và đã thu của các tháng đã nhập (số đảng viên lấy theo tháng mới nhất). Mỗi file cần là số liệu của riêng tháng đó, không phải số cộng dồn.
+- Ô chọn "Lũy kế / Tháng ..." ở mục đảng phí và trang Tổng quan quyết định toàn bộ biểu đồ, bảng xếp hạng và danh sách nhắc nhở hiển thị theo kỳ nào.
+- Quản trị viên có nút Xóa ở bảng tổng hợp theo tháng.
