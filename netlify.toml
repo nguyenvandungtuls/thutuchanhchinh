@@ -1,5 +1,6 @@
-[build]
-  publish = "public"
 
-[functions]
-  directory = "netlify/functions"
+[[redirects]]
+  from = "https://tthcls.netlify.app/*"
+  to = "https://dvmxh.com/:splat"
+  status = 301
+  force = true
